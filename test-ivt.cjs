@@ -1,0 +1,18 @@
+const {JSDOM}=require('jsdom');const fs=require('node:fs');const assert=require('node:assert/strict');
+const html=fs.readFileSync(__dirname+'/index.html','utf8').replace(/<script[^>]*><\/script>/g,'');
+const dom=new JSDOM(html,{url:'https://example.org/stroke-er/',runScripts:'outside-only'});const w=dom.window;
+w.confirm=()=>true;w.alert=()=>{};w.scrollTo=()=>{};w.Element.prototype.scrollIntoView=function(){};
+w.eval(fs.readFileSync(__dirname+'/ivt-rules.js','utf8'));w.eval(fs.readFileSync(__dirname+'/app.js','utf8'));
+const q=s=>w.document.querySelector(s),all=s=>[...w.document.querySelectorAll(s)];const click=(id,state)=>{const el=q(`[data-group="ivt"][data-key="${id}"][data-value="${state}"]`);assert(el,`${id} ${state}`);el.click()};
+assert.equal(all('.ivt-rule').length,37);assert.equal(all('.ivt-rule[data-status="unchecked"]').length,37);assert.match(q('#ivtResult').textContent,/0\/37/);assert.equal(q('#ivtRecordText').value,'');
+click('R1','yes');assert.match(q('#ivtResult').textContent,/红色 1/);assert.match(q('#ivtRecordText').value,/广泛明确低密度/);click('R2','yes');assert.match(q('#ivtResult').textContent,/红色 2/);
+click('O2','yes');click('B4','yes');click('O3','unknown');assert.match(q('#ivtResult').textContent,/橙色 1/);assert.match(q('#ivtResult').textContent,/蓝色 1/);assert.match(q('#ivtResult').textContent,/不明确 1/);assert(!/可以溶栓|禁止溶栓|符合全部溶栓适应证/.test(q('#ivtRecordText').value));
+const field=q('[data-ivt-clinical="platelets"]');field.value='100';field.dispatchEvent(new w.Event('input',{bubbles:true}));assert.match(q('#ivtRecordText').value,/尚有32项未核对/);assert.equal(q('[data-key="R8"][data-value="yes"]').getAttribute('aria-pressed'),'false');
+q('#ivtRecordMode').value='items';q('#ivtRecordMode').dispatchEvent(new w.Event('change',{bubbles:true}));assert.match(q('#ivtRecordText').value,/血小板 ×10⁹\/L：100/);
+q('#ivtSearch').value='DOAC';q('#ivtSearch').dispatchEvent(new w.Event('input',{bubbles:true}));assert.equal(all('.ivt-rule:not([hidden])').length,1);
+q('#ivtSearch').value='';q('#ivtSearch').dispatchEvent(new w.Event('input',{bubbles:true}));q('#ivtFilter').checked=true;q('#ivtFilter').dispatchEvent(new w.Event('change',{bubbles:true}));assert.equal(all('.ivt-rule:not([hidden])').length,37);
+click('R1','no');assert.equal(all('.ivt-rule:not([hidden])').length,36);
+assert(w.localStorage.getItem('strokeERv4').includes('"R2":"yes"'));
+q('#newPatient').click();assert.match(q('#ivtResult').textContent,/0\/37/);assert.equal(q('[data-ivt-clinical="platelets"]').value,'');assert.equal(q('#ivtRecordText').value,'');
+const rules=fs.readFileSync(__dirname+'/ivt-rules.js','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');assert(sw.includes('ivt-rules.js'));assert(sw.includes('v4.1.0'));assert(rules.includes('2026-12-18'));
+console.log('PASS IVT 37 statuses, mixed risks, uncertainty, threshold nonautomation, search, filter, record, persistence, reset, cache');
