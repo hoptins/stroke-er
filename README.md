@@ -1,24 +1,21 @@
-# Stroke ER v4.1 开发分支（IVT 核对升级）
+# Stroke ER v4.2
 
-卒中急诊与卒中单元床旁辅助 PWA 原型。模块顺序：NIHSS、测试材料、mRS、GCS、病程、ADL、吞咽、营养、IVT 核对。可离线使用；数据保存在本机 localStorage，不建立患者身份数据库。不得录入姓名、身份证号、完整住院号。**未经正式临床验证，不是认证医疗软件；评分与生成的文字须由医护人员复核。**
+卒中急诊与卒中单元床旁辅助 PWA 原型。模块顺序：NIHSS、测试材料、mRS、GCS、病程、IVT 核对。可离线使用；数据保存在本机 localStorage，不建立患者身份数据库。不得录入姓名、身份证号、完整住院号。**未经正式临床验证，不是认证医疗软件；评分与生成的文字须由医护人员复核。**
 
 ## 量表与来源
 
 - NIHSS：[NINDS 原版](https://www.ninds.nih.gov/health-information/stroke/assess-and-treat/nih-stroke-scale)。UN 只允许 5a/5b/6a/6b/7（截肢或关节融合）和 10（插管或其他物理障碍）；有 UN 不显示完整总分。中文说明依据用户提供的七张材料逐项对照。图片中的“昏迷感觉与语言评分”“插管时提问评分”等与正式规则一致；材料里 1c 的“替代指令”应保持同等单步任务，不能改变量表计分对象。
 - GCS：[官方 FAQ 与原始规范](https://www.glasgowcomascale.org/faq/)。C/D/T 只记录影响检查的原因，统一使用 NT；有 NT 不计算数字总分。上传图中的 13–15、9–12、3–8 是创伤性脑损伤常用分层，不自动套用于卒中。
-- Barthel：Mahoney FI, Barthel DW. *Maryland State Med J*. 1965;14:56–61。[原量表及版权说明](https://www.sralab.org/sites/default/files/2017-07/barthel.pdf)。非商业使用保留引文；商业使用或修改须获许可。应用只显示简短档位，正式判定请结合原表，避免混用改良版。
-- 吞咽：[GUSS 开发者提供的简体中文版](https://www.dysphagie-trapl.at/toolbox/guss-translations/)。需受训人员按原表执行，阶段未满5分即停止；数字化公开使用的授权尚待权利人书面确认。洼田30 mL饮水试验存在不同版本及适用边界，暂不作为本应用默认急性卒中筛查。
-- 营养：[ESPEN NRS 2002 原始表](https://www.espen.org/documents/Screening.pdf)。四问初筛，任一是进入终筛；营养状况0–3、疾病严重程度0–3、≥70岁加1，≥3分提示风险。
 
 ## 数据与部署
 
-静态 HTML/CSS/JS，GitHub Pages 从仓库根目录部署。缓存 `stroke-er-v4.1.0` 在激活时清理旧 `stroke-er-*` 缓存；新版本优先取网络，离线回退缓存。新患者按钮确认后清理 `strokeERv4`、旧 `n` 与 `strokeERAssessV1`。不接入第三方统计、广告或远程日志。
+静态 HTML/CSS/JS，GitHub Pages 从仓库根目录部署。缓存 `stroke-er-v4.2.0` 在激活时清理旧 `stroke-er-*` 缓存；新版本优先取网络，离线回退缓存。新患者按钮确认后清理 `strokeERv4`、旧 `n` 与 `strokeERAssessV1`。不接入第三方统计、广告或远程日志。
 
 ## 已知限制
 
-现有“测试材料”为原创辅助训练内容，不是 NIHSS 官方刺激卡；没有合适标准化中文图片使用授权前不替换为所谓官方材料。BI 的具体依赖程度分级没有统一标准，界面只给出审慎提示。GUSS 公开网页数字化使用条件仍待确认，临床使用应以机构认可的正式流程为准。
+现有“测试材料”为原创辅助训练内容，不是 NIHSS 官方刺激卡；没有合适标准化中文图片使用授权前不替换为所谓官方材料。
 
-## 静脉溶栓评估与核对（v4.1）
+## 静脉溶栓评估与核对
 
 - AHA/ASA 2026 [急性缺血性卒中指南 Table 8](https://doi.org/10.1161/STR.0000000000000513)及[正式勘误](https://doi.org/10.1161/STR.0000000000000530)：红10、橙18、蓝9，共37项，规则与交互代码分离在 `ivt-rules.js`。2026-12-18 核对。勘误将重大非中枢创伤修正为14天内、CT低密度限定为广泛。原表是特殊风险情形，不是完整的治疗资格标准。
 - [中国急性缺血性卒中诊治指南2023](https://www.health.net.cn/zb_users/upload/2024/11/202411281732759984808416.pdf)表2、3与 AHA/ASA Table 8 分类不同：既往颅内出血、近期缺血性卒中、DOAC、颅内手术、近期出血和不可压迫动脉穿刺等不得直接沿用美国三色分类判断国内适用性。[中国卒中学会再灌注治疗指南2024](https://www.health.net.cn/zb_users/upload/2025/01/202501061736142322225198.pdf)另述治疗路径。
@@ -27,4 +24,8 @@
 
 ### 测试
 
-`npm install && npm test && node test-ivt.cjs`。浏览器交互脚本 `test-v4.cjs` 需安装 Chromium 和 Playwright。本分支的 DOM 测试覆盖三色并存、未知状态、边界数值不自动分类、搜索筛选、病程、本机保存和清空；真实 iPhone PWA 与医院正式药品说明书复核仍为发布前检查项。
+`npm install && npm test`。浏览器交互脚本 `test-v4.cjs` 需安装 Chromium 和 Playwright。DOM 测试覆盖三色并存、未知状态、边界数值不自动分类、搜索筛选、病程、本机保存和清空；真实 iPhone PWA 与医院正式药品说明书复核仍为发布前检查项。
+
+## v4.2 调整
+
+按用户要求移除 ADL（Barthel）、吞咽（GUSS）与营养（NRS 2002 和营养支持记录）模块，包括导航、页面、计分、复制与病程自动引用。现有本机 `strokeERv4` 数据读取时只保留仍在使用的评分和 IVT 字段，旧模块字段在应用启动保存时清理；旧 `strokeERAssessV1` 不再导入。NIHSS、mRS、GCS、IVT 保留。
