@@ -14,5 +14,5 @@ q('#ivtSearch').value='';q('#ivtSearch').dispatchEvent(new w.Event('input',{bubb
 click('R1','no');assert.equal(all('.ivt-rule:not([hidden])').length,36);
 assert(w.localStorage.getItem('strokeERv4').includes('"R2":"yes"'));q('#ivtRecordText').value='医师手工修订';q('#ivtRecordText').dispatchEvent(new w.Event('input',{bubbles:true}));assert.match(w.localStorage.getItem('strokeERv4'),/医师手工修订/);
 q('#newPatient').click();assert.match(q('#ivtResult').textContent,/0\/37/);assert.equal(q('[data-ivt-clinical="platelets"]').value,'');assert.equal(q('#ivtRecordText').value,'');
-const rules=fs.readFileSync(__dirname+'/ivt-rules.js','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');assert(sw.includes('ivt-rules.js'));assert(sw.includes('v4.1.0'));assert(rules.includes('2026-12-18'));
+const rules=fs.readFileSync(__dirname+'/ivt-rules.js','utf8');const sw=fs.readFileSync(__dirname+'/sw.js','utf8');assert(sw.includes('ivt-rules.js'));assert(sw.includes('v4.2.0'));assert(rules.includes('2026-12-18'));
 console.log('PASS IVT 37 statuses, mixed risks, uncertainty, threshold nonautomation, search, filter, record, persistence, reset, cache');
